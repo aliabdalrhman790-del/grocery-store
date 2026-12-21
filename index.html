@@ -20,6 +20,7 @@
 </nav>
 
 <main id="home">
+
     <section class="welcome">
         <h2>أهلاً بيك في متجر بقالة</h2>
         <p>اطلب احتياجاتك بسهولة، وهنوصلهالك لحد باب البيت.</p>
@@ -28,6 +29,7 @@
     <h2 id="products">منتجاتنا</h2>
 
     <div class="products">
+
         <div class="product">
             <h3>أرز</h3>
             <p>30 جنيه</p>
@@ -51,14 +53,52 @@
             <p>15 جنيه</p>
             <button onclick="addToCart('مكرونة',15)">أضف للسلة</button>
         </div>
+
     </div>
 
     <section id="cart">
+
         <h2>🛒 سلة المشتريات</h2>
+
         <div id="cartItems">السلة فارغة</div>
+
         <h3 id="total">الإجمالي: 0 جنيه</h3>
-        <button onclick="checkout()">اطلب على واتساب</button>
+
+        <hr style="margin:20px 0">
+
+        <h2>بيانات التوصيل</h2>
+
+        <input
+            type="text"
+            id="customerName"
+            placeholder="اكتب اسمك بالكامل"
+            required
+        >
+
+        <input
+            type="tel"
+            id="customerPhone"
+            placeholder="رقم الموبايل"
+            required
+        >
+
+        <input
+            type="text"
+            id="customerAddress"
+            placeholder="عنوانك بالتفصيل داخل جمجرة الجديدة"
+            required
+        >
+
+        <p style="margin-top:15px">
+            📍 التوصيل: جمجرة الجديدة فقط
+        </p>
+
+        <p>💵 الدفع: كاش عند الاستلام</p>
+
+        <button onclick="checkout()">تأكيد الطلب على واتساب</button>
+
     </section>
+
 </main>
 
 <footer>
@@ -66,5 +106,6 @@
 </footer>
 
 <script src="app.js"></script>
+
 </body>
 </html>
