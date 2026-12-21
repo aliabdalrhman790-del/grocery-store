@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر بقالة</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>🛒 متجر بقالة</h1>
+    <p>كل احتياجات بيتك في مكان واحد</p>
+</header>
+
+<nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#products">المنتجات</a>
+    <a href="#cart">السلة 🛒</a>
+</nav>
+
+<main id="home">
+    <section class="welcome">
+        <h2>أهلاً بيك في متجر بقالة</h2>
+        <p>اطلب احتياجاتك بسهولة، وهنوصلهالك لحد باب البيت.</p>
+    </section>
+
+    <h2 id="products">منتجاتنا</h2>
+
+    <div class="products">
+        <div class="product">
+            <h3>أرز</h3>
+            <p>30 جنيه</p>
+            <button onclick="addToCart('أرز',30)">أضف للسلة</button>
+        </div>
+
+        <div class="product">
+            <h3>سكر</h3>
+            <p>35 جنيه</p>
+            <button onclick="addToCart('سكر',35)">أضف للسلة</button>
+        </div>
+
+        <div class="product">
+            <h3>زيت</h3>
+            <p>70 جنيه</p>
+            <button onclick="addToCart('زيت',70)">أضف للسلة</button>
+        </div>
+
+        <div class="product">
+            <h3>مكرونة</h3>
+            <p>15 جنيه</p>
+            <button onclick="addToCart('مكرونة',15)">أضف للسلة</button>
+        </div>
+    </div>
+
+    <section id="cart">
+        <h2>🛒 سلة المشتريات</h2>
+        <div id="cartItems">السلة فارغة</div>
+        <h3 id="total">الإجمالي: 0 جنيه</h3>
+        <button onclick="checkout()">اطلب على واتساب</button>
+    </section>
+</main>
+
+<footer>
+    <p>متجر بقالة - خدمتكم تهمنا ❤️</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
