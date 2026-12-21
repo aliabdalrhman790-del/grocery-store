@@ -24,11 +24,6 @@ header {
 
 header h1 {
     font-size: 32px;
-    margin-bottom: 5px;
-}
-
-header p {
-    font-size: 16px;
 }
 
 nav {
@@ -44,13 +39,9 @@ nav {
 nav a {
     color: #16834b;
     text-decoration: none;
-    margin: 0 8px;
+    margin: 0 9px;
     font-weight: bold;
     font-size: 14px;
-}
-
-nav a:hover {
-    color: #064d29;
 }
 
 main {
@@ -64,18 +55,46 @@ main {
     padding: 35px 15px;
     text-align: center;
     border-radius: 18px;
-    margin: 20px 0 35px;
-    border: 1px solid #c5e8d0;
+    margin: 20px 0 30px;
 }
 
 .welcome h2 {
-    font-size: 25px;
     color: #08783c;
+    font-size: 25px;
 }
 
 h2 {
     color: #16834b;
     margin: 25px 0 18px;
+}
+
+.offers {
+    background: linear-gradient(135deg, #08783c, #36ae69);
+    color: white;
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    margin: 25px 0;
+}
+
+.offers h2 {
+    color: white;
+}
+
+.offers span {
+    display: block;
+    margin-top: 10px;
+}
+
+.category-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.category-buttons button {
+    flex: 1 1 110px;
 }
 
 .products {
@@ -86,42 +105,49 @@ h2 {
 
 .product {
     background: white;
-    padding: 22px 12px;
+    padding: 12px;
     text-align: center;
     border-radius: 15px;
     box-shadow: 0 3px 12px #00000012;
     border: 1px solid #edf1ed;
     transition: 0.2s;
+    overflow: hidden;
 }
 
 .product:hover {
     transform: translateY(-4px);
-    box-shadow: 0 6px 16px #00000020;
+}
+
+.product img {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #eee;
 }
 
 .product h3 {
     color: #333;
-    margin-bottom: 10px;
-    font-size: 18px;
+    margin: 5px 0;
 }
 
 .product p {
     color: #16834b;
     font-weight: bold;
-    font-size: 17px;
-    margin-bottom: 10px;
+    font-size: 18px;
+    margin: 8px 0;
 }
 
 button {
     background: #16834b;
     color: white;
     border: none;
-    padding: 12px 18px;
+    padding: 12px;
     border-radius: 9px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
-    margin-top: 8px;
 }
 
 button:hover {
@@ -160,7 +186,6 @@ input {
 input:focus {
     outline: none;
     border-color: #16834b;
-    background: white;
 }
 
 footer {
@@ -171,13 +196,31 @@ footer {
     margin-top: 40px;
 }
 
+footer h3 {
+    margin-bottom: 10px;
+}
+
+.whatsapp-button {
+    position: fixed;
+    bottom: 20px;
+    left: 15px;
+    background: #16834b;
+    color: white;
+    text-decoration: none;
+    padding: 13px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    box-shadow: 0 3px 12px #00000030;
+    z-index: 999;
+}
+
 @media (max-width: 600px) {
     header h1 {
         font-size: 26px;
     }
 
     nav a {
-        margin: 0 5px;
+        margin: 0 4px;
         font-size: 12px;
     }
 
@@ -190,11 +233,7 @@ footer {
         gap: 10px;
     }
 
-    .product {
-        padding: 17px 8px;
-    }
-
-    button {
-        width: 100%;
+    .product img {
+        height: 115px;
     }
 }
