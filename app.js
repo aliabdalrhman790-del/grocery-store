@@ -71,24 +71,44 @@ function checkout() {
         return;
     }
 
-    let message = "طلب جديد من متجر بقالة 🛒%0A%0A";
+    let name = document.getElementById("customerName").value.trim();
+    let phone = document.getElementById("customerPhone").value.trim();
+    let address = document.getElementById("customerAddress").value.trim();
+
+    if (!name || !phone || !address) {
+        alert("من فضلك اكتب الاسم ورقم الموبايل والعنوان");
+        return;
+    }
+
+    if (!/^01[0125][0-9]{8}$/.test(phone)) {
+        alert("اكتب رقم موبايل مصري صحيح");
+        return;
+    }
+
     let total = 0;
 
+    let message = "طلب جديد من متجر بقالة 🛒\n\n";
+    message += "اسم العميل: " + name + "\n";
+    message += "رقم الموبايل: " + phone + "\n";
+    message += "العنوان: " + address + "\n\n";
+
+    message += "المنتجات:\n";
+
     cart.forEach(item => {
-        message += item.name + " - الكمية: " +
-            item.quantity + "%0A";
+        message += item.name + " - الكمية: " + item.quantity;
+        message += " - السعر: " + (item.price * item.quantity) + " جنيه\n";
 
         total += item.price * item.quantity;
     });
 
-    message += "%0Aالإجمالي: " + total + " جنيه";
-    message += "%0Aالدفع: كاش عند الاستلام";
-    message += "%0Aالتوصيل: جمجرة الجديدة";
+    message += "\nالإجمالي: " + total + " جنيه";
+    message += "\nالدفع: كاش عند الاستلام";
+    message += "\nالتوصيل: جمجرة الجديدة";
 
-    let phone = "201144547934";
+    let phoneNumber = "201144547934";
 
-    window.open(
-        "https://wa.me/" + phone + "?text=" + message,
-        "_blank"
-    );
+    let whatsappURL = "https://wa.me/" + phoneNumber +
+        "?text=" + encodeURIComponent(message);
+
+    window.open(whatsappURL, "_blank");
 }
