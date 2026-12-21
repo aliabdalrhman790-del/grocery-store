@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة متجر بقالة</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f7f2;
+    color: #222;
+}
+
+header {
+    background: #198754;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 950px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+    color: #198754;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+button {
+    background: #198754;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+.delete {
+    background: #dc3545;
+}
+
+.secondary {
+    background: #555;
+}
+
+.hidden {
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+#message {
+    padding: 10px;
+    color: #198754;
+    font-weight: bold;
+}
+
+.logout {
+    background: #dc3545;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛒 لوحة تحكم متجر بقالة</h1>
+    <p>إدارة المنتجات والطلبات</p>
+</header>
+
+<div class="container">
+
+    <div class="card" id="loginBox">
+        <h2>تسجيل دخول الأدمن</h2>
+
+        <input type="email" id="email" placeholder="البريد الإلكتروني">
+
+        <input type="password" id="password" placeholder="كلمة المرور">
+
+        <button onclick="login()">دخول</button>
+
+        <p id="loginMessage"></p>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+
+        <div class="card">
+            <h2>مرحبًا بك في لوحة التحكم ❤️</h2>
+            <button class="logout" onclick="logout()">تسجيل الخروج</button>
+        </div>
+
+        <div class="card">
+            <h2 id="formTitle">إضافة منتج جديد</h2>
+
+            <input type="hidden" id="productId">
+
+            <input type="text" id="productName" placeholder="اسم المنتج">
+
+            <input type="number" id="productPrice" placeholder="السعر بالجنيه" min="0" step="0.01">
+
+            <input type="number" id="productStock" placeholder="الكمية المتاحة" min="0">
+
+            <input type="text" id="productCategory" placeholder="القسم مثل grocery أو dairy">
+
+            <input type="url" id="productImage" placeholder="رابط صورة المنتج (اختياري)">
+
+            <label>
+                <input type="checkbox" id="productActive" checked style="width:auto">
+                المنتج ظاهر للزبائن
+            </label>
+
+            <button onclick="saveProduct()">حفظ المنتج</button>
+
+            <button class="secondary" onclick="clearForm()">إلغاء التعديل</button>
+        </div>
+
+        <div class="card">
+            <h2>📦 المنتجات الموجودة</h2>
+
+            <button onclick="loadProducts()">تحديث المنتجات</button>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>المخزون</th>
+                            <th>تعديل</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🛍️ طلبات الزبائن</h2>
+
+            <button onclick="loadOrders()">تحديث الطلبات</button>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>العنوان</th>
+                            <th>الإجمالي</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <p id="message"></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+// ضع بيانات الاتصال هنا
+const SUPABASE_URL = "https://etvjwyftgwkgzgvniwcw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WrV58kpb6Ow8fyLTJJVTKg_xxgAbjgo";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// تسجيل الدخول
+async function login() {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("loginMessage");
+
+    message.textContent = "جاري تسجيل الدخول...";
+
+    const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        message.textContent = "بيانات الدخول غير صحيحة أو الحساب غير جاهز.";
+        return;
+    }
+
+    await checkLogin();
+}
+
+// التحقق من تسجيل الدخول
+async function checkLogin() {
+
+    const { data } = await db.auth.getSession();
+
+    const loggedIn = !!data.session;
+
+    document.getElementById("loginBox").classList.toggle("hidden", loggedIn);
+
+    document.getElementById("adminPanel").classList.toggle("hidden", !loggedIn);
+
+    if (loggedIn) {
+        loadProducts();
+        loadOrders();
+    }
+}
+
+// تسجيل الخروج
+async function logout() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+// عرض رسالة
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+// تحميل المنتجات
+async function loadProducts() {
+
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .order("id", { ascending: false });
+
+    if (error) {
+        showMessage("تعذر تحميل المنتجات. راجع صلاحيات الأدمن.");
+        console.error(error);
+        return;
+    }
+
+    const table = document.getElementById("productsTable");
+
+    table.innerHTML = (data || []).map(p => `
+        <tr>
+            <td>${safe(p.name)}</td>
+            <td>${Number(p.price)} جنيه</td>
+            <td>${Number(p.stock)}</td>
+            <td>
+                <button onclick="editProduct(${Number(p.id)})">تعديل</button>
+            </td>
+            <td>
+                <button class="delete" onclick="deleteProduct(${Number(p.id)})">حذف</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// حماية النصوص
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+// حفظ منتج جديد أو تعديل منتج
+async function saveProduct() {
+
+    const id = document.getElementById("productId").value;
+
+    const product = {
+        name: document.getElementById("productName").value.trim(),
+        price: Number(document.getElementById("productPrice").value),
+        stock: Number(document.getElementById("productStock").value),
+        category: document.getElementById("productCategory").value.trim(),
+        image: document.getElementById("productImage").value.trim(),
+        active: document.getElementById("productActive").checked
+    };
+
+    if (!product.name || !product.category ||
+        product.price < 0 || product.stock < 0 ||
+        !Number.isFinite(product.price) ||
+        !Number.isInteger(product.stock)) {
+
+        alert("راجع اسم المنتج والسعر والكمية والقسم.");
+        return;
+    }
+
+    let result;
+
+    if (id) {
+        result = await db
+            .from("products")
+            .update(product)
+            .eq("id", id);
+    } else {
+        result = await db
+            .from("products")
+            .insert([product]);
+    }
+
+    if (result.error) {
+        alert("لم يتم الحفظ. قد تكون صلاحيات الأدمن لم تُضبط بعد.");
+        console.error(result.error);
+        return;
+    }
+
+    alert("تم حفظ المنتج بنجاح ❤️");
+
+    clearForm();
+    loadProducts();
+}
+
+// تجهيز التعديل
+async function editProduct(id) {
+
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+        showMessage("تعذر فتح المنتج.");
+        return;
+    }
+
+    document.getElementById("productId").value = data.id;
+    document.getElementById("productName").value = data.name;
+    document.getElementById("productPrice").value = data.price;
+    document.getElementById("productStock").value = data.stock;
+    document.getElementById("productCategory").value = data.category;
+    document.getElementById("productImage").value = data.image || "";
+    document.getElementById("productActive").checked = data.active;
+
+    document.getElementById("formTitle").textContent = "تعديل المنتج";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// حذف منتج
+async function deleteProduct(id) {
+
+    if (!confirm("هل أنت متأكد من حذف المنتج؟")) return;
+
+    const { error } = await db
+        .from("products")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("تعذر حذف المنتج. راجع صلاحيات الأدمن.");
+        console.error(error);
+        return;
+    }
+
+    alert("تم حذف المنتج.");
+    loadProducts();
+}
+
+// تفريغ النموذج
+function clearForm() {
+
+    document.getElementById("productId").value = "";
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productStock").value = "";
+    document.getElementById("productCategory").value = "";
+    document.getElementById("productImage").value = "";
+    document.getElementById("productActive").checked = true;
+
+    document.getElementById("formTitle").textContent = "إضافة منتج جديد";
+}
+
+// تحميل الطلبات
+async function loadOrders() {
+
+    const { data, error } = await db
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        showMessage("تعذر عرض الطلبات. صلاحيات قراءة الطلبات لم تُضبط بعد.");
+        console.error(error);
+        return;
+    }
+
+    const table = document.getElementById("ordersTable");
+
+    table.innerHTML = (data || []).map(order => `
+        <tr>
+            <td>${Number(order.id)}</td>
+            <td>${safe(order.customer_name)}</td>
+            <td>${safe(order.customer_phone)}</td>
+            <td>${safe(order.customer_address)}</td>
+            <td>${Number(order.total)} جنيه</td>
+            <td>
+                <select onchange="changeOrderStatus(${Number(order.id)}, this.value)">
+                    <option value="new" ${order.status === "new" ? "selected" : ""}>جديد</option>
+                    <option value="preparing" ${order.status === "preparing" ? "selected" : ""}>قيد التجهيز</option>
+                    <option value="delivered" ${order.status === "delivered" ? "selected" : ""}>تم التسليم</option>
+                    <option value="cancelled" ${order.status === "cancelled" ? "selected" : ""}>ملغي</option>
+                </select>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// تغيير حالة الطلب
+async function changeOrderStatus(id, status) {
+
+    const { error } = await db
+        .from("orders")
+        .update({ status })
+        .eq("id", id);
+
+    if (error) {
+        alert("تعذر تغيير حالة الطلب.");
+        console.error(error);
+        return;
+    }
+
+    showMessage("تم تحديث حالة الطلب.");
+}
+
+// متابعة حالة تسجيل الدخول
+db.auth.onAuthStateChange(() => {
+    checkLogin();
+});
+
+checkLogin();
+
+</script>
+
+</body>
+</html>
