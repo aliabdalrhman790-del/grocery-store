@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر بقالة</title>
+    <title>متجر بقالة | تسوق أونلاين</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
     <h1>🛒 متجر بقالة</h1>
-    <p>كل احتياجات بيتك في مكان واحد</p>
+    <p>كل اللي بيتك محتاجه في مكان واحد</p>
 </header>
 
 <nav>
@@ -23,15 +23,22 @@
 <main id="home">
 
     <section class="welcome">
-        <h2>أهلاً بيك في متجر بقالة ❤️</h2>
-        <p>اطلب احتياجاتك بسهولة وهنوصلهالك لحد باب البيت.</p>
-        <p>🚚 التوصيل داخل جمجرة الجديدة فقط</p>
+        <h2>أهلاً بيك في متجر بقالة 💚</h2>
+        <p>تسوق كل احتياجاتك بسهولة ومن غير ما تنزل من بيتك.</p>
+        <p>🚚 التوصيل داخل جمجرة الجديدة</p>
+        <p>💵 الدفع عند الاستلام</p>
+    </section>
+
+    <section class="offers">
+        <h2>🔥 عروض متجر بقالة</h2>
+        <p>تابع عروضنا ووفّر في مشترياتك اليومية!</p>
+        <span>تسوق الآن واستمتع بسهولة الطلب</span>
     </section>
 
     <section id="categories">
-        <h2>تسوق حسب القسم</h2>
+        <h2>🛍️ تسوق حسب القسم</h2>
 
-        <div class="products">
+        <div class="category-buttons">
             <button onclick="filterProducts('all')">كل المنتجات</button>
             <button onclick="filterProducts('grocery')">🥫 البقالة</button>
             <button onclick="filterProducts('dairy')">🥛 الألبان</button>
@@ -42,66 +49,76 @@
     </section>
 
     <section id="products">
-        <h2>منتجاتنا</h2>
+
+        <h2>⭐ منتجاتنا</h2>
 
         <input
             type="search"
             id="searchInput"
-            placeholder="🔍 ابحث عن المنتج..."
+            placeholder="🔍 ابحث عن المنتج اللي محتاجه..."
             oninput="searchProducts()"
         >
 
         <div class="products" id="productsList">
 
             <div class="product" data-category="grocery">
+                <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400" alt="أرز">
                 <h3>أرز</h3>
                 <p>30 جنيه</p>
                 <button onclick="addToCart('أرز',30)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="grocery">
+                <img src="https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=400" alt="سكر">
                 <h3>سكر</h3>
                 <p>35 جنيه</p>
                 <button onclick="addToCart('سكر',35)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="grocery">
+                <img src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400" alt="زيت">
                 <h3>زيت</h3>
                 <p>70 جنيه</p>
                 <button onclick="addToCart('زيت',70)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="grocery">
+                <img src="https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=400" alt="مكرونة">
                 <h3>مكرونة</h3>
                 <p>15 جنيه</p>
                 <button onclick="addToCart('مكرونة',15)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="dairy">
+                <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400" alt="لبن">
                 <h3>لبن</h3>
                 <p>30 جنيه</p>
                 <button onclick="addToCart('لبن',30)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="dairy">
+                <img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=400" alt="جبنة">
                 <h3>جبنة</h3>
                 <p>45 جنيه</p>
                 <button onclick="addToCart('جبنة',45)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="drinks">
+                <img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400" alt="عصير">
                 <h3>عصير</h3>
                 <p>20 جنيه</p>
                 <button onclick="addToCart('عصير',20)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="sweets">
+                <img src="https://images.unsplash.com/photo-1511381939415-e44015466834?w=400" alt="شوكولاتة">
                 <h3>شوكولاتة</h3>
                 <p>25 جنيه</p>
                 <button onclick="addToCart('شوكولاتة',25)">أضف للسلة</button>
             </div>
 
             <div class="product" data-category="cleaning">
+                <img src="https://images.unsplash.com/photo-1585421514738-01798e348b17?w=400" alt="منظفات">
                 <h3>مسحوق غسيل</h3>
                 <p>60 جنيه</p>
                 <button onclick="addToCart('مسحوق غسيل',60)">أضف للسلة</button>
@@ -111,7 +128,7 @@
     </section>
 
     <section id="cart">
-        <h2>🛒 سلة المشتريات</h2>
+        <h2>🛒 سلة مشترياتك</h2>
 
         <div id="cartItems">السلة فارغة</div>
 
@@ -119,7 +136,7 @@
 
         <hr style="margin:20px 0">
 
-        <h2>بيانات التوصيل</h2>
+        <h2>📍 بيانات التوصيل</h2>
 
         <input type="text" id="customerName" placeholder="اسمك بالكامل">
 
@@ -135,9 +152,17 @@
 </main>
 
 <footer>
-    <p>متجر بقالة ❤️</p>
-    <p>خدمتكم تهمنا دائمًا</p>
+    <h3>🛒 متجر بقالة</h3>
+    <p>كل احتياجات بيتك عندنا ❤️</p>
+    <p>التوصيل داخل جمجرة الجديدة فقط</p>
+    <p>للتواصل: 01144547934</p>
 </footer>
+
+<a href="https://wa.me/201144547934"
+   class="whatsapp-button"
+   target="_blank">
+    واتساب 💬
+</a>
 
 <script src="app.js"></script>
 
