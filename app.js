@@ -1,7 +1,17 @@
-// سلة المشتريات
-let cart = JSON.parse(localStorage.getItem("groceryCart") || "[]");
+// إعداد الاتصال بقاعدة البيانات
+const SUPABASE_URL = "https://etvjwyftgwkgzgvniwcw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WrV58kpb6Ow8fyLTJJVTKg_xxgAbjgo";
 
-// القسم المختار
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// بيانات المتجر
+const WHATSAPP_NUMBER = "201144547934";
+
+let products = [];
+let cart = JSON.parse(localStorage.getItem("groceryCart")) || [];
 let selectedCategory = "all";
 
 // حفظ السلة
@@ -9,17 +19,131 @@ function saveCart() {
     localStorage.setItem("groceryCart", JSON.stringify(cart));
 }
 
-// إضافة منتج
-function addToCart(name, price) {
+// تحميل المنتجات من قاعدة البيانات
+async function loadProducts() {
+    const container = document.getElementById("productsList");
 
-    let existing = cart.find(item => item.name === name);
+    if (!container) return;
+
+    container.innerHTML = "<p>جاري تحميل المنتجات... 🛒</p>";
+
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("active", true)
+        .order("id", { ascending: true });
+
+    if (error) {
+        console.error("خطأ تحميل المنتجات:", error);
+        container.innerHTML =
+            "<p>حصلت مشكلة في تحميل المنتجات. حاول تحديث الصفحة.</p>";
+        return;
+    }
+
+    products = data || [];
+    displayProducts();
+}
+
+// عرض المنتجات
+function displayProducts() {
+    const container = document.getElementById("productsList");
+
+    if (!container) return;
+
+    const searchInput = document.getElementById("searchInput");
+    const searchText = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+
+    let filtered = products.filter(product => {
+        const matchesCategory =
+            selectedCategory === "all" ||
+            product.category === selectedCategory;
+
+        const matchesSearch =
+            product.name.toLowerCase().includes(searchText);
+
+        return matchesCategory && matchesSearch;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = "<p>لا توجد منتجات مطابقة حاليًا.</p>";
+        return;
+    }
+
+    container.innerHTML = filtered.map(product => `
+        <div class="product-card">
+            <img
+                src="${escapeHTML(product.image || "https://placehold.co/300x200?text=Product")}"
+                alt="${escapeHTML(product.name)}"
+            >
+
+            <h3>${escapeHTML(product.name)}</h3>
+
+            <p>${Number(product.price).toFixed(2)} جنيه</p>
+
+            <p>المتاح: ${product.stock}</p>
+
+            <button
+                onclick="addToCart(${product.id})"
+                ${product.stock <= 0 ? "disabled" : ""}
+            >
+                ${product.stock <= 0 ? "غير متوفر" : "أضف للسلة 🛒"}
+            </button>
+        </div>
+    `).join("");
+}
+
+// حماية النصوص المعروضة
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// البحث عن المنتجات
+function searchProducts() {
+    displayProducts();
+}
+
+// تصفية الأقسام
+function filterProducts(category) {
+    selectedCategory = category;
+    displayProducts();
+}
+
+// إضافة منتج للسلة
+function addToCart(productId, oldPrice) {
+    const product = products.find(item => item.id === productId);
+
+    if (!product) {
+        alert("المنتج غير موجود.");
+        return;
+    }
+
+    if (product.stock <= 0) {
+        alert("المنتج غير متوفر حاليًا.");
+        return;
+    }
+
+    const existing = cart.find(item => item.id === product.id);
 
     if (existing) {
+        if (existing.quantity >= product.stock) {
+            alert("الكمية المتاحة لا تكفي.");
+            return;
+        }
+
         existing.quantity++;
     } else {
         cart.push({
-            name: name,
-            price: price,
+            id: product.id,
+            name: product.name,
+            price: Number(product.price),
             quantity: 1
         });
     }
@@ -32,178 +156,168 @@ function addToCart(name, price) {
 
 // عرض السلة
 function displayCart() {
-
-    let cartItems = document.getElementById("cartItems");
-    let totalElement = document.getElementById("total");
-
-    cartItems.innerHTML = "";
-
-    if (cart.length === 0) {
-        cartItems.innerHTML = "السلة فارغة 🛒";
-    }
+    const cartContainer = document.getElementById("cartItems");
+    const totalElement = document.getElementById("total");
 
     let total = 0;
 
-    cart.forEach((item, index) => {
+    if (cartContainer) {
+        if (cart.length === 0) {
+            cartContainer.innerHTML = "<p>السلة فارغة 🛒</p>";
+        } else {
+            cartContainer.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
 
-        total += item.price * item.quantity;
+                return `
+                    <div class="cart-item">
+                        <span>${escapeHTML(item.name)}</span>
 
-        cartItems.innerHTML += `
-            <div style="padding:12px;border-bottom:1px solid #ddd">
+                        <button onclick="changeQuantity(${item.id}, -1)">-</button>
 
-                <strong>${item.name}</strong>
+                        <span>${item.quantity}</span>
 
-                <p>السعر: ${item.price} جنيه</p>
+                        <button onclick="changeQuantity(${item.id}, 1)">+</button>
 
-                <p>الكمية: ${item.quantity}</p>
+                        <span>${itemTotal.toFixed(2)} جنيه</span>
 
-                <button onclick="changeQuantity(${index},1)">+</button>
+                        <button onclick="removeItem(${item.id})">حذف</button>
+                    </div>
+                `;
+            }).join("");
+        }
+    } else {
+        total = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+        );
+    }
 
-                <button onclick="changeQuantity(${index},-1)">-</button>
-
-                <button onclick="removeItem(${index})">حذف</button>
-
-            </div>
-        `;
-    });
-
-    totalElement.innerHTML = "الإجمالي: " + total + " جنيه";
+    if (totalElement) {
+        totalElement.textContent = total.toFixed(2) + " جنيه";
+    }
 }
 
 // تغيير الكمية
-function changeQuantity(index, amount) {
+function changeQuantity(productId, amount) {
+    const item = cart.find(item => item.id === productId);
+    const product = products.find(item => item.id === productId);
 
-    cart[index].quantity += amount;
+    if (!item) return;
 
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
+    const newQuantity = item.quantity + amount;
 
-    saveCart();
-    displayCart();
-}
-
-// حذف منتج
-function removeItem(index) {
-
-    cart.splice(index, 1);
-
-    saveCart();
-    displayCart();
-}
-
-// فلترة الأقسام
-function filterProducts(category) {
-
-    selectedCategory = category;
-
-    applyFilters();
-
-    document.getElementById("products").scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-// البحث عن المنتجات
-function searchProducts() {
-    applyFilters();
-}
-
-// تشغيل البحث والأقسام معًا
-function applyFilters() {
-
-    let search = document.getElementById("searchInput")
-        .value.trim().toLowerCase();
-
-    let products = document.querySelectorAll(
-        "#productsList .product"
-    );
-
-    products.forEach(product => {
-
-        let category = product.dataset.category;
-
-        let name = product.querySelector("h3")
-            .textContent.toLowerCase();
-
-        let categoryMatch =
-            selectedCategory === "all" ||
-            category === selectedCategory;
-
-        let searchMatch = name.includes(search);
-
-        product.style.display =
-            categoryMatch && searchMatch ? "block" : "none";
-    });
-}
-
-// إرسال الطلب على واتساب
-function checkout() {
-
-    if (cart.length === 0) {
-        alert("السلة فارغة، أضف منتجات أولاً");
+    if (newQuantity <= 0) {
+        removeItem(productId);
         return;
     }
 
-    let name = document.getElementById("customerName").value.trim();
+    if (product && newQuantity > product.stock) {
+        alert("الكمية المطلوبة أكبر من المتاح.");
+        return;
+    }
 
-    let phone = document.getElementById("customerPhone").value.trim();
+    item.quantity = newQuantity;
 
-    let address = document.getElementById("customerAddress").value.trim();
+    saveCart();
+    displayCart();
+}
+
+// حذف منتج من السلة
+function removeItem(productId) {
+    cart = cart.filter(item => item.id !== productId);
+
+    saveCart();
+    displayCart();
+}
+
+// إتمام الطلب
+async function checkout() {
+    if (cart.length === 0) {
+        alert("السلة فارغة. أضف منتجات أولًا.");
+        return;
+    }
+
+    const name = document.getElementById("customerName")?.value.trim();
+    const phone = document.getElementById("customerPhone")?.value.trim();
+    const address = document.getElementById("customerAddress")?.value.trim();
 
     if (!name || !phone || !address) {
-        alert("من فضلك اكتب الاسم ورقم الموبايل والعنوان");
+        alert("من فضلك اكتب الاسم ورقم الهاتف والعنوان.");
         return;
     }
 
     if (!/^01[0125][0-9]{8}$/.test(phone)) {
-        alert("من فضلك اكتب رقم موبايل مصري صحيح");
+        alert("اكتب رقم هاتف مصري صحيح مكون من 11 رقم.");
         return;
     }
 
-    let total = 0;
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
 
-    let message = "🛒 طلب جديد من متجر بقالة\n\n";
+    const orderItems = cart.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity
+    }));
 
-    message += "👤 اسم العميل: " + name + "\n";
+    const { error } = await db
+        .from("orders")
+        .insert([{
+            customer_name: name,
+            customer_phone: phone,
+            customer_address: address,
+            items: orderItems,
+            total: total,
+            status: "new"
+        }]);
 
-    message += "📱 رقم الموبايل: " + phone + "\n";
+    if (error) {
+        console.error("خطأ حفظ الطلب:", error);
+        alert("حصلت مشكلة في تسجيل الطلب. حاول مرة أخرى.");
+        return;
+    }
 
-    message += "📍 العنوان: " + address + "\n\n";
+    let message = "طلب جديد من متجر بقالة%0A";
+    message += "الاسم: " + encodeURIComponent(name) + "%0A";
+    message += "الهاتف: " + encodeURIComponent(phone) + "%0A";
+    message += "العنوان: " + encodeURIComponent(address) + "%0A";
+    message += "المنتجات:%0A";
 
-    message += "المنتجات المطلوبة:\n";
-
-    cart.forEach(item => {
-
-        let itemTotal = item.price * item.quantity;
-
+    orderItems.forEach(item => {
         message +=
-            item.name +
-            " × " +
-            item.quantity +
-            " = " +
-            itemTotal +
-            " جنيه\n";
-
-        total += itemTotal;
+            encodeURIComponent(item.name) +
+            " × " + item.quantity +
+            " = " + (item.price * item.quantity).toFixed(2) +
+            " جنيه%0A";
     });
 
-    message += "\n💰 الإجمالي: " + total + " جنيه";
+    message += "الإجمالي: " + total.toFixed(2) + " جنيه%0A";
+    message += "الدفع: كاش عند الاستلام";
 
-    message += "\n💵 الدفع: كاش عند الاستلام";
+    cart = [];
+    saveCart();
+    displayCart();
 
-    message += "\n🚚 التوصيل: جمجرة الجديدة";
+    alert("تم تسجيل طلبك بنجاح ❤️");
 
-    let shopPhone = "201144547934";
-
-    let whatsappURL =
-        "https://wa.me/" +
-        shopPhone +
-        "?text=" +
-        encodeURIComponent(message);
-
-    window.open(whatsappURL, "_blank");
+    window.open(
+        "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + message,
+        "_blank"
+    );
 }
 
-// تشغيل السلة عند فتح الموقع
-displayCart();
+// تشغيل المتجر
+document.addEventListener("DOMContentLoaded", function () {
+    displayCart();
+    loadProducts();
+
+    const searchInput = document.getElementById("searchInput");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", searchProducts);
+    }
+});
