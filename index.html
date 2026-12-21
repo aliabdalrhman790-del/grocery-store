@@ -32,42 +32,79 @@
         <h2>تسوق حسب القسم</h2>
 
         <div class="products">
-            <div class="product"><h3>🥫 البقالة</h3></div>
-            <div class="product"><h3>🥛 الألبان والجبن</h3></div>
-            <div class="product"><h3>🧃 المشروبات</h3></div>
-            <div class="product"><h3>🧹 المنظفات</h3></div>
-            <div class="product"><h3>🍫 الحلويات والتسالي</h3></div>
-            <div class="product"><h3>🍚 الأرز والمكرونة</h3></div>
+            <button onclick="filterProducts('all')">كل المنتجات</button>
+            <button onclick="filterProducts('grocery')">🥫 البقالة</button>
+            <button onclick="filterProducts('dairy')">🥛 الألبان</button>
+            <button onclick="filterProducts('drinks')">🧃 المشروبات</button>
+            <button onclick="filterProducts('cleaning')">🧹 المنظفات</button>
+            <button onclick="filterProducts('sweets')">🍫 الحلويات</button>
         </div>
     </section>
 
     <section id="products">
         <h2>منتجاتنا</h2>
 
-        <div class="products">
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="🔍 ابحث عن المنتج..."
+            oninput="searchProducts()"
+        >
 
-            <div class="product">
+        <div class="products" id="productsList">
+
+            <div class="product" data-category="grocery">
                 <h3>أرز</h3>
                 <p>30 جنيه</p>
                 <button onclick="addToCart('أرز',30)">أضف للسلة</button>
             </div>
 
-            <div class="product">
+            <div class="product" data-category="grocery">
                 <h3>سكر</h3>
                 <p>35 جنيه</p>
                 <button onclick="addToCart('سكر',35)">أضف للسلة</button>
             </div>
 
-            <div class="product">
+            <div class="product" data-category="grocery">
                 <h3>زيت</h3>
                 <p>70 جنيه</p>
                 <button onclick="addToCart('زيت',70)">أضف للسلة</button>
             </div>
 
-            <div class="product">
+            <div class="product" data-category="grocery">
                 <h3>مكرونة</h3>
                 <p>15 جنيه</p>
                 <button onclick="addToCart('مكرونة',15)">أضف للسلة</button>
+            </div>
+
+            <div class="product" data-category="dairy">
+                <h3>لبن</h3>
+                <p>30 جنيه</p>
+                <button onclick="addToCart('لبن',30)">أضف للسلة</button>
+            </div>
+
+            <div class="product" data-category="dairy">
+                <h3>جبنة</h3>
+                <p>45 جنيه</p>
+                <button onclick="addToCart('جبنة',45)">أضف للسلة</button>
+            </div>
+
+            <div class="product" data-category="drinks">
+                <h3>عصير</h3>
+                <p>20 جنيه</p>
+                <button onclick="addToCart('عصير',20)">أضف للسلة</button>
+            </div>
+
+            <div class="product" data-category="sweets">
+                <h3>شوكولاتة</h3>
+                <p>25 جنيه</p>
+                <button onclick="addToCart('شوكولاتة',25)">أضف للسلة</button>
+            </div>
+
+            <div class="product" data-category="cleaning">
+                <h3>مسحوق غسيل</h3>
+                <p>60 جنيه</p>
+                <button onclick="addToCart('مسحوق غسيل',60)">أضف للسلة</button>
             </div>
 
         </div>
@@ -90,7 +127,7 @@
 
         <input type="text" id="customerAddress" placeholder="عنوانك بالتفصيل داخل جمجرة الجديدة">
 
-        <p>💵 الدفع نقداً عند الاستلام</p>
+        <p>💵 الدفع نقدًا عند الاستلام</p>
 
         <button onclick="checkout()">تأكيد الطلب على واتساب</button>
     </section>
@@ -99,7 +136,7 @@
 
 <footer>
     <p>متجر بقالة ❤️</p>
-    <p>خدمتكم تهمنا دائماً</p>
+    <p>خدمتكم تهمنا دائمًا</p>
 </footer>
 
 <script src="app.js"></script>
