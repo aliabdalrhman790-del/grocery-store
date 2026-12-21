@@ -6,75 +6,83 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
 }
 
 body {
     font-family: Arial, sans-serif;
     background: #f5f8f5;
     color: #333;
-    line-height: 1.8;
+    line-height: 1.7;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 header {
     background: linear-gradient(135deg, #08783c, #21a45e);
     color: white;
     text-align: center;
-    padding: 35px 15px;
+    padding: 25px 12px;
 }
 
 header h1 {
-    font-size: 32px;
+    font-size: 28px;
 }
 
 nav {
     background: white;
-    padding: 15px 5px;
+    padding: 13px 5px;
     text-align: center;
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 0 3px 10px #ddd;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 nav a {
     color: #16834b;
     text-decoration: none;
-    margin: 0 9px;
     font-weight: bold;
     font-size: 14px;
 }
 
 main {
+    width: 100%;
     max-width: 1100px;
     margin: auto;
-    padding: 20px;
+    padding: 15px;
 }
 
 .welcome {
     background: #e1f5e8;
-    padding: 35px 15px;
+    padding: 25px 12px;
     text-align: center;
-    border-radius: 18px;
-    margin: 20px 0 30px;
+    border-radius: 15px;
+    margin: 15px 0 25px;
 }
 
 .welcome h2 {
     color: #08783c;
-    font-size: 25px;
+    font-size: 23px;
 }
 
 h2 {
     color: #16834b;
-    margin: 25px 0 18px;
+    margin: 22px 0 15px;
 }
 
 .offers {
     background: linear-gradient(135deg, #08783c, #36ae69);
     color: white;
-    padding: 25px;
-    border-radius: 16px;
+    padding: 22px 12px;
+    border-radius: 15px;
     text-align: center;
-    margin: 25px 0;
+    margin: 20px 0;
 }
 
 .offers h2 {
@@ -89,54 +97,60 @@ h2 {
 .category-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 25px;
+    gap: 9px;
+    margin-bottom: 22px;
 }
 
 .category-buttons button {
-    flex: 1 1 110px;
+    flex: 1 1 100px;
 }
 
 .products {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
 }
 
-.product {
+.product-card {
     background: white;
-    padding: 12px;
+    padding: 10px;
     text-align: center;
-    border-radius: 15px;
+    border-radius: 13px;
     box-shadow: 0 3px 12px #00000012;
     border: 1px solid #edf1ed;
-    transition: 0.2s;
+    min-width: 0;
     overflow: hidden;
 }
 
-.product:hover {
-    transform: translateY(-4px);
-}
-
-.product img {
+.product-card img {
+    display: block;
     width: 100%;
-    height: 135px;
-    object-fit: cover;
-    border-radius: 10px;
+    height: 125px;
+    object-fit: contain;
+    border-radius: 9px;
     margin-bottom: 8px;
-    background: #eee;
+    background: #f7f7f7;
 }
 
-.product h3 {
+.product-card h3 {
     color: #333;
+    font-size: 15px;
     margin: 5px 0;
+    overflow-wrap: anywhere;
 }
 
-.product p {
+.product-card p {
     color: #16834b;
     font-weight: bold;
-    font-size: 18px;
-    margin: 8px 0;
+    font-size: 15px;
+    margin: 7px 0;
+}
+
+.product-card button {
+    width: 100%;
+    padding: 10px 5px;
+    font-size: 13px;
 }
 
 button {
@@ -154,16 +168,37 @@ button:hover {
     background: #106638;
 }
 
+button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
 #cart {
     background: white;
-    padding: 22px;
-    margin-top: 35px;
+    padding: 17px;
+    margin-top: 30px;
     border-radius: 15px;
     box-shadow: 0 3px 12px #00000012;
+    width: 100%;
+    overflow: hidden;
 }
 
 #cartItems {
     padding: 12px 0;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.cart-item button {
+    padding: 8px 12px;
 }
 
 #total {
@@ -174,7 +209,8 @@ button:hover {
 input {
     display: block;
     width: 100%;
-    padding: 14px;
+    max-width: 100%;
+    padding: 13px;
     margin: 12px 0;
     border: 1px solid #ddd;
     border-radius: 9px;
@@ -188,12 +224,16 @@ input:focus {
     border-color: #16834b;
 }
 
+#cart > button {
+    width: 100%;
+}
+
 footer {
     background: #08783c;
     color: white;
     text-align: center;
-    padding: 25px;
-    margin-top: 40px;
+    padding: 25px 12px;
+    margin-top: 35px;
 }
 
 footer h3 {
@@ -202,38 +242,58 @@ footer h3 {
 
 .whatsapp-button {
     position: fixed;
-    bottom: 20px;
+    bottom: 18px;
     left: 15px;
-    background: #16834b;
+    background: #25d366;
     color: white;
     text-decoration: none;
-    padding: 13px 20px;
-    border-radius: 30px;
+    padding: 13px 17px;
+    border-radius: 35px;
     font-weight: bold;
-    box-shadow: 0 3px 12px #00000030;
-    z-index: 999;
+    box-shadow: 0 3px 12px #00000040;
+    z-index: 9999;
+    display: block;
+    font-size: 15px;
 }
 
-@media (max-width: 600px) {
-    header h1 {
-        font-size: 26px;
+.whatsapp-button:hover {
+    background: #128c4a;
+}
+
+@media (min-width: 700px) {
+    .products {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
     }
 
-    nav a {
-        margin: 0 4px;
-        font-size: 12px;
+    .product-card img {
+        height: 155px;
     }
+}
 
+@media (max-width: 400px) {
     main {
-        padding: 12px;
+        padding: 10px;
     }
 
     .products {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        gap: 8px;
     }
 
-    .product img {
-        height: 115px;
+    .product-card {
+        padding: 7px;
+    }
+
+    .product-card img {
+        height: 105px;
+    }
+
+    .product-card h3 {
+        font-size: 14px;
+    }
+
+    .whatsapp-button {
+        bottom: 12px;
+        left: 10px;
     }
 }
