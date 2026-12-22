@@ -277,7 +277,7 @@ async function checkout() {
 
     if (error) {
         console.error("خطأ حفظ الطلب:", error);
-        alert("حصلت مشكلة في تسجيل الطلب. حاول مرة أخرى.");
+        alert("فشل تسجيل الطلب: " + error.message);
         return;
     }
 
