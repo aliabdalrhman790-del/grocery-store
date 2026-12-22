@@ -321,3 +321,25 @@ document.addEventListener("DOMContentLoaded", function () {
         searchInput.addEventListener("input", searchProducts);
     }
 });
+// حفظ بيانات العميل تلقائياً
+const customerFields = [
+    "customerName",
+    "customerPhone",
+    "customerAddress"
+];
+
+customerFields.forEach(function(id) {
+    const field = document.getElementById(id);
+
+    if (!field) return;
+
+    const savedValue = localStorage.getItem("customer_" + id);
+
+    if (savedValue !== null) {
+        field.value = savedValue;
+    }
+
+    field.addEventListener("input", function() {
+        localStorage.setItem("customer_" + id, field.value);
+    });
+});
