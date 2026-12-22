@@ -321,25 +321,74 @@ document.addEventListener("DOMContentLoaded", function () {
         searchInput.addEventListener("input", searchProducts);
     }
 });
-// حفظ بيانات العميل تلقائياً
-const customerFields = [
-    "customerName",
-    "customerPhone",
-    "customerAddress"
-];
+// نظام حفظ وتعديل بيانات العميل
+document.addEventListener("DOMContentLoaded", function () {
 
-customerFields.forEach(function(id) {
-    const field = document.getElementById(id);
+    const fields = [
+        "customerName",
+        "customerPhone",
+        "customerAddress"
+    ];
 
-    if (!field) return;
+    const savedData = JSON.parse(
+        localStorage.getItem("customerData") || "{}"
+    );
 
-    const savedValue = localStorage.getItem("customer_" + id);
+    fields.forEach(function(id) {
+        const field = document.getElementById(id);
+        if (!field) return;
 
-    if (savedValue !== null) {
-        field.value = savedValue;
-    }
+        if (savedData[id]) {
+            field.value = savedData[id];
+        }
 
-    field.addEventListener("input", function() {
-        localStorage.setItem("customer_" + id, field.value);
+        field.readOnly = true;
     });
+
+    const container = document.getElementById("customerAddress").parentElement;
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "حفظ البيانات";
+    saveButton.style.background = "#198754";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "تعديل البيانات";
+    editButton.style.background = "#555";
+    editButton.style.marginRight = "8px";
+
+    container.appendChild(saveButton);
+    container.appendChild(editButton);
+
+    saveButton.onclick = function() {
+
+        const data = {};
+
+        fields.forEach(function(id) {
+            data[id] = document.getElementById(id).value.trim();
+        });
+
+        if (!data.customerName || !data.customerPhone || !data.customerAddress) {
+            alert("من فضلك اكتب الاسم ورقم الهاتف والعنوان");
+            return;
+        }
+
+        localStorage.setItem("customerData", JSON.stringify(data));
+
+        fields.forEach(function(id) {
+            document.getElementById(id).readOnly = true;
+        });
+
+        alert("تم حفظ بياناتك بنجاح ❤️");
+    };
+
+    editButton.onclick = function() {
+        fields.forEach(function(id) {
+            document.getElementById(id).readOnly = false;
+        });
+
+        document.getElementById("customerName").focus();
+    };
+
 });
