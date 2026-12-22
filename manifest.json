@@ -1,0 +1,11 @@
+{
+  "name": "متجر بقالة",
+  "short_name": "بقالة",
+  "description": "اطلب احتياجاتك من متجر بقالة",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16803c",
+  "lang": "ar",
+  "dir": "rtl"
+}
